@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2f6fd6">
+<title>Тест: причастие и деепричастие (7 класс)</title>
+<style>
+:root{--bg:#f2f5fa;--card:#fff;--ink:#1b2330;--muted:#66738a;--accent:#2f6fd6;--ok:#0e7c52;--bad:#c0392b;--line:#dfe5ef}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;padding-bottom:40px}
+.wrap{max-width:660px;margin:0 auto;padding:14px}
+h1{margin:6px 0 2px;font-size:25px;line-height:1.15}
+.sub{margin:0 0 12px;color:var(--muted);font-size:14px}
+.namebox input{width:100%;font:inherit;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.barwrap{position:sticky;top:0;z-index:10;background:var(--bg);padding:10px 0 6px}
+.bar{height:8px;background:#dbe3ef;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.cnt{font-size:13px;color:var(--muted);margin-top:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 14px 10px;margin:12px 0}
+.qnum{display:inline-block;font-size:13px;font-weight:700;color:var(--accent);background:#e8f0fd;border-radius:99px;padding:1px 9px;margin-bottom:6px}
+.qt{font-size:18px;font-weight:600;margin-bottom:10px}
+.opt{display:flex;align-items:center;gap:10px;padding:11px 12px;margin:6px 0;border:1.5px solid var(--line);border-radius:12px;background:#fff;cursor:pointer}
+.opt input{width:20px;height:20px;accent-color:var(--accent);margin:0;flex:none}
+.opt span{flex:1}
+.opt.correct{border-color:var(--ok);background:#e9f7f0}
+.opt.wrong{border-color:var(--bad);background:#fdecea}
+.note{color:var(--muted);font-size:14px}
+#hint{color:var(--bad);font-size:14px;margin:8px 0}
+#submit{display:block;width:100%;padding:16px;font:600 18px/1 inherit;font-family:inherit;color:#fff;background:var(--accent);border:0;border-radius:14px;margin:16px 0}
+#submit[disabled]{opacity:.55}
+.result{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:6px}
+.score{font-size:34px;font-weight:800;margin:2px 0}
+.grade{font-size:17px;margin-bottom:8px}
+.status{margin:10px 0;font-size:14px}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--bad)}
+.mist{border-top:1px solid var(--line);padding:10px 0;font-size:15px}
+.again{display:inline-block;margin-top:12px;color:var(--accent)}
+textarea{width:100%;height:100px;font-size:12px;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Причастие и деепричастие</h1>
+  <p class="sub">7 класс · 25 вопросов · около 20 минут</p>
+  <div class="namebox"><input id="pname" placeholder="Твоё имя" autocomplete="off" maxlength="40"></div>
+  <div class="barwrap">
+    <div class="bar"><i id="bar"></i></div>
+    <div class="cnt" id="cnt">Отвечено 0 из 25</div>
+  </div>
+  <main id="quiz"></main>
+  <div id="hint" hidden></div>
+  <button id="submit" type="button">Проверить</button>
+  <section id="result" class="result" hidden></section>
+</div>
+<script>
+var QS = [{"t":"Какое слово — деепричастие?","o":["нарисованный","нарисовав","рисующий","рисунок"],"a":1,"e":"Деепричастие отвечает на вопрос «что сделав?»: нарисовав."},{"t":"Какое слово — причастие?","o":["синева","синеющий","синеть","синий"],"a":1,"e":"Причастие отвечает на вопрос «какой?»: синеющий."},{"t":"В каком слове суффикс причастия -вш-?","o":["услышав","услышавший","услышать","слышимый"],"a":1,"e":"Услышавший — причастие с суффиксом -вш-. «Услышав» — деепричастие."},{"t":"Вставь букву: дыш__щий","o":["а","я","у","ю"],"a":0,"e":"Дышать — исключение II спряжения → дышащий (-ащ-)."},{"t":"Вставь букву: стел__щий","o":["а","я","у","ю"],"a":3,"e":"Стелить — исключение I спряжения → стелющий (-ющ-)."},{"t":"Вставь букву: гон__щий","o":["а","я","у","ю"],"a":1,"e":"Гнать — исключение II спряжения → гонящий (-ящ-)."},{"t":"Вставь букву: кол__щий","o":["а","я","у","ю"],"a":3,"e":"Колоть — I спряжение → колющий (-ющ-)."},{"t":"Вставь суффикс: вид__мый","o":["-ем-","-им-","-ом-","-ым-"],"a":1,"e":"Видеть — II спряжение → видимый (-им-)."},{"t":"Вставь суффикс: реша__мый","o":["-ем-","-им-","-ом-","-ым-"],"a":0,"e":"Решать — I спряжение → решаемый (-ем-)."},{"t":"Вставь суффикс: слыш__мый","o":["-ем-","-им-","-ом-","-ым-"],"a":1,"e":"Слышать — исключение II спряжения → слышимый (-им-)."},{"t":"Вставь букву: просе__нный (от просеять)","o":["а","я","е"],"a":1,"e":"Просеять оканчивается на -ять → просеянный."},{"t":"Вставь букву: поставл__нный (от поставить)","o":["а","я","е"],"a":2,"e":"От глагола на -ить → -енн-: поставленный."},{"t":"Вставь букву: задерж__нный (от задержать)","o":["а","я","е"],"a":0,"e":"Задержать оканчивается на -ать → задержанный."},{"t":"Н или НН: краше__ый пол","o":["н","нн"],"a":0,"e":"Нет приставки и зависимых слов → крашеный."},{"t":"Н или НН: краше__ый краской пол","o":["н","нн"],"a":1,"e":"Есть зависимое слово «краской» → крашенный."},{"t":"Н или НН: письмо написа__о","o":["н","нн"],"a":0,"e":"Краткое причастие → написано (одна н)."},{"t":"Н или НН: девушка воспитан__а","o":["н","нн"],"a":1,"e":"Краткое прилагательное → воспитанна (нн)."},{"t":"Н или НН: маринован__ые огурцы","o":["н","нн"],"a":1,"e":"Суффикс -ова- → маринованные."},{"t":"«Мы вошли в комнату освещённую солнцем». Нужна запятая?","o":["да","нет"],"a":0,"e":"Оборот после слова «комнату»: в комнату, освещённую солнцем."},{"t":"«Мы вошли в освещённую солнцем комнату». Нужна запятая?","o":["да","нет"],"a":1,"e":"Оборот перед определяемым словом → запятых нет."},{"t":"«Он работал не покладая рук». Нужна запятая перед «не покладая»?","o":["да","нет"],"a":1,"e":"Фразеологизм не обособляется."},{"t":"«Войдя в класс он огляделся». Нужна запятая?","o":["да","нет"],"a":0,"e":"Деепричастный оборот обособляется: Войдя в класс, он огляделся."},{"t":"«(Не)прочитанная мной книга» — слитно или раздельно?","o":["слитно","раздельно"],"a":1,"e":"Есть зависимое слово «мной» → не прочитанная."},{"t":"Ошибка в предложении: «Подъезжая к станции, у меня слетела шляпа»?","o":["да","нет"],"a":0,"e":"Деепричастие и сказуемое должны относиться к одному лицу."},{"t":"Ошибка в предложении: «Приехав в Москву, я сразу позвонил другу»?","o":["да","нет"],"a":1,"e":"Всё верно: одно лицо «я»."}];
+var TOPIC = "rus7test-acejhge6bd4b";
+var started = Date.now();
+var submitted = false;
+var quiz = document.getElementById("quiz");
+QS.forEach(function (q, i) {
+  var card = document.createElement("section");
+  card.className = "card";
+  card.id = "q" + i;
+  var num = document.createElement("div");
+  num.className = "qnum";
+  num.textContent = "Вопрос " + (i + 1);
+  card.appendChild(num);
+  var tt = document.createElement("div");
+  tt.className = "qt";
+  tt.textContent = q.t;
+  card.appendChild(tt);
+  q.o.forEach(function (o, j) {
+    var lab = document.createElement("label");
+    lab.className = "opt";
+    lab.id = "q" + i + "o" + j;
+    var inp = document.createElement("input");
+    inp.type = "radio";
+    inp.name = "q" + i;
+    inp.value = String(j);
+    var sp = document.createElement("span");
+    sp.textContent = o;
+    lab.appendChild(inp);
+    lab.appendChild(sp);
+    card.appendChild(lab);
+  });
+  quiz.appendChild(card);
+});
+
+function countAnswered() {
+  var n = 0;
+  for (var i = 0; i < QS.length; i++) {
+    if (document.querySelector('input[name="q' + i + '"]:checked')) n++;
+  }
+  return n;
+}
+
+quiz.addEventListener("change", function () {
+  if (submitted) return;
+  var n = countAnswered();
+  document.getElementById("cnt").textContent = "Отвечено " + n + " из " + QS.length;
+  document.getElementById("bar").style.width = (n / QS.length * 100) + "%";
+  document.getElementById("hint").hidden = true;
+});
+
+document.getElementById("submit").addEventListener("click", function () {
+  if (submitted) return;
+  var answers = [];
+  var missing = [];
+  for (var i = 0; i < QS.length; i++) {
+    var el = document.querySelector('input[name="q' + i + '"]:checked');
+    if (el) { answers.push(Number(el.value)); } else { answers.push(-1); missing.push(i + 1); }
+  }
+  if (missing.length) {
+    var h = document.getElementById("hint");
+    h.hidden = false;
+    h.textContent = "Ответь ещё на вопросы: " + missing.join(", ") + ".";
+    document.getElementById("q" + (missing[0] - 1)).scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
+  submitted = true;
+  document.getElementById("submit").disabled = true;
+  var score = 0;
+  var wrong = [];
+  for (var i = 0; i < QS.length; i++) {
+    if (answers[i] === QS[i].a) { score++; }
+    else { wrong.push(i + 1); }
+    for (var j = 0; j < QS[i].o.length; j++) {
+      var lab = document.getElementById("q" + i + "o" + j);
+      if (j === QS[i].a) lab.classList.add("correct");
+      else if (j === answers[i]) lab.classList.add("wrong");
+    }
+  }
+  var total = QS.length;
+  var percent = Math.round(score / total * 100);
+  var grade = percent >= 90 ? 5 : percent >= 75 ? 4 : percent >= 50 ? 3 : 2;
+  var sec = Math.round((Date.now() - started) / 1000);
+  var mm = Math.floor(sec / 60);
+  var ss = sec % 60;
+
+  var out = "";
+  out += '<div class="score">' + score + " из " + total + "</div>";
+  out += '<div class="grade">' + percent + "% · оценка «" + grade + "» · " + mm + " мин " + (ss < 10 ? "0" : "") + ss + " с</div>";
+  out += '<div class="status" id="sendstat">Отправляю результат…</div>';
+  if (wrong.length) {
+    for (var k = 0; k < wrong.length; k++) {
+      var wi = wrong[k] - 1;
+      out += '<div class="mist"><b>№ ' + (wi + 1) + ".</b> " + QS[wi].t + "<br>Правильный ответ: <b>" + QS[wi].o[QS[wi].a] + '</b><br><span class="note">' + QS[wi].e + "</span></div>";
+    }
+  } else {
+    out += "<p>Ошибок нет — отлично.</p>";
+  }
+  out += '<a class="again" href="">Пройти ещё раз</a>';
+  var res = document.getElementById("result");
+  res.innerHTML = out;
+  res.hidden = false;
+  res.scrollIntoView({ behavior: "smooth", block: "start" });
+
+  var payload = {
+    test: "russian-7-halfyear",
+    name: (document.getElementById("pname").value || "").trim(),
+    score: score,
+    total: total,
+    percent: percent,
+    grade: grade,
+    timeSec: sec,
+    wrong: wrong,
+    answers: answers,
+    ts: new Date().toISOString()
+  };
+  var txt = JSON.stringify(payload);
+  try { localStorage.setItem("rus7_last", txt); } catch (e) {}
+
+  fetch("https://ntfy.sh/" + TOPIC, { method: "POST", body: txt })
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
+    .then(function () {
+      var st = document.getElementById("sendstat");
+      st.className = "status ok";
+      st.textContent = "Результат отправлен учителю.";
+    })
+    .catch(function () {
+      var st = document.getElementById("sendstat");
+      st.className = "status err";
+      st.textContent = "Не получилось отправить автоматически. Скопируй текст ниже и пришли учителю:";
+      var ta = document.createElement("textarea");
+      ta.value = txt;
+      ta.readOnly = true;
+      st.parentNode.insertBefore(ta, st.nextSibling);
+    });
+});
+</script>
+</body>
+</html>
